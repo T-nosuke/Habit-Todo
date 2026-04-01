@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HabitFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@400;700&family=Space+Mono:wght@400;700&family=Noto+Serif+JP:wght@400;700&family=Zen+Kaku+Gothic+New:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d0f;
+  --bg2: #141416;
+  --bg3: #1c1c1f;
+  --bg4: #242428;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0eee8;
+  --text2: #a09e98;
+  --text3: #666460;
+  --accent: #c9a96e;
+  --accent2: #e8c98a;
+  --accent-rgb: 201,169,110;
+  --green: #6bbf8e;
+  --red: #e07070;
+  --blue: #7ab4d4;
+  --purple: #a48fcb;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --shadow: 0 8px 32px rgba(0,0,0,0.4);
+  --font-body: 'DM Sans', sans-serif;
+  --font-display: 'DM Serif Display', serif;
+}
+[data-theme="light"] {
+  --bg: #f5f3ef;
+  --bg2: #eeece8;
+  --bg3: #e8e5df;
+  --bg4: #dedbd4;
+  --border: rgba(0,0,0,0.07);
+  --border2: rgba(0,0,0,0.12);
+  --text: #1a1814;
+  --text2: #5a5650;
+  --text3: #9a9690;
+  --shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+body.has-bg-image::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: var(--bg-image);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.12;
+  z-index: 0;
+  pointer-events: none;
+}
+#app { position: relative; z-index: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(13,13,15,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex; align-items: center; gap: 8px; height: 56px;
+}
+[data-theme="light"] nav { background: rgba(245,243,239,0.85); }
+.nav-logo { font-family: var(--font-display); font-size: 1.3rem; color: var(--accent); margin-right: auto; letter-spacing: 0.02em; }
+.nav-tab {
+  padding: 6px 16px; border-radius: 20px; border: none;
+  background: transparent; color: var(--text2); font-family: var(--font-body);
+  font-size: 0.85rem; cursor: pointer; transition: all 0.2s; font-weight: 500;
+}
+.nav-tab.active { background: var(--accent); color: #0d0d0f; }
+.nav-tab:hover:not(.active) { color: var(--text); background: var(--bg3); }
+.nav-settings-btn {
+  width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border2);
+  background: var(--bg3); color: var(--text2); cursor: pointer;
+  display: flex; align-items: center; justify-content: center; font-size: 1rem;
+  transition: all 0.2s; margin-left: 8px;
+}
+.nav-settings-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+/* MAIN */
+main { flex: 1; max-width: 900px; width: 100%; margin: 0 auto; padding: 28px 20px; }
+
+/* SECTION PAGES */
+.page { display: none; }
+.page.active { display: block; }
+
+/* DATE HEADER */
+.date-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 28px;
+}
+.date-main { font-family: var(--font-display); font-size: 1.8rem; color: var(--text); }
+.date-sub { font-size: 0.82rem; color: var(--text3); margin-top: 2px; }
+.date-nav { display: flex; gap: 8px; align-items: center; }
+.date-nav button {
+  width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border2);
+  background: var(--bg3); color: var(--text2); cursor: pointer; font-size: 0.9rem;
+  transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+}
+.date-nav button:hover { color: var(--accent); border-color: var(--accent); }
+.date-nav .today-btn {
+  padding: 0 12px; width: auto; font-size: 0.78rem; font-family: var(--font-body); font-weight: 500;
+}
+
+/* CARDS */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.card-title {
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--text3); margin-bottom: 16px; font-weight: 600;
+}
+
+/* HABIT ITEMS */
+.habit-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 12px 0; border-bottom: 1px solid var(--border);
+  transition: opacity 0.2s;
+}
+.habit-item:last-child { border-bottom: none; padding-bottom: 0; }
+.habit-item:first-child { padding-top: 0; }
+.habit-checkbox {
+  width: 22px; height: 22px; border-radius: 6px; flex-shrink: 0;
+  border: 2px solid var(--border2); background: transparent;
+  cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.habit-checkbox.checked { border-color: var(--green); background: var(--green); }
+.habit-checkbox.checked::after { content: '✓'; color: #0d0d0f; font-size: 13px; font-weight: 700; }
+.habit-info { flex: 1; min-width: 0; }
+.habit-name { font-size: 0.95rem; font-weight: 500; color: var(--text); }
+.habit-streak { font-size: 0.75rem; color: var(--accent); margin-top: 2px; }
+.habit-progress-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; min-width: 90px; }
+.habit-bar { width: 80px; height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+.habit-bar-fill { height: 100%; border-radius: 2px; background: var(--green); transition: width 0.5s; }
+.habit-pct { font-size: 0.72rem; color: var(--text3); }
+.habit-color-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.habit-actions { display: flex; gap: 4px; opacity: 0; transition: opacity 0.2s; }
+.habit-item:hover .habit-actions { opacity: 1; }
+.habit-action-btn {
+  width: 26px; height: 26px; border-radius: 6px; border: none;
+  background: var(--bg4); color: var(--text3); cursor: pointer; font-size: 0.8rem;
+  display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+}
+.habit-action-btn:hover { background: var(--red); color: #fff; }
+
+/* ADD HABIT */
+.add-form {
+  display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap;
+}
+.add-form input, .add-form select {
+  flex: 1; min-width: 120px; padding: 9px 14px;
+  border-radius: var(--radius-sm); border: 1px solid var(--border2);
+  background: var(--bg3); color: var(--text); font-family: var(--font-body);
+  font-size: 0.88rem; outline: none; transition: border-color 0.2s;
+}
+.add-form input:focus, .add-form select:focus { border-color: var(--accent); }
+.add-form select option { background: var(--bg3); }
+.btn-add {
+  padding: 9px 18px; border-radius: var(--radius-sm); border: none;
+  background: var(--accent); color: #0d0d0f; font-family: var(--font-body);
+  font-size: 0.88rem; font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+}
+.btn-add:hover { background: var(--accent2); transform: translateY(-1px); }
+
+/* STATS GRID */
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--bg3); border-radius: var(--radius-sm);
+  padding: 14px; text-align: center;
+}
+.stat-num { font-family: var(--font-display); font-size: 2rem; color: var(--accent); line-height: 1; }
+.stat-label { font-size: 0.72rem; color: var(--text3); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* WEEK HEATMAP */
+.week-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.week-day { text-align: center; }
+.week-day-label { font-size: 0.65rem; color: var(--text3); margin-bottom: 6px; text-transform: uppercase; }
+.week-day-cell {
+  width: 100%; aspect-ratio: 1; border-radius: 6px;
+  background: var(--bg4); display: flex; align-items: center; justify-content: center;
+  font-size: 0.72rem; color: var(--text3); font-weight: 500; transition: all 0.2s;
+}
+.week-day-cell.has-data { background: rgba(var(--accent-rgb), 0.25); color: var(--accent); }
+.week-day-cell.full { background: var(--green); color: #0d0d0f; }
+.week-day-cell.today-cell { box-shadow: 0 0 0 2px var(--accent); }
+
+/* MONTHLY CALENDAR */
+.month-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.month-title { font-family: var(--font-display); font-size: 1.1rem; }
+.month-nav-btn {
+  width: 28px; height: 28px; border-radius: 6px; border: 1px solid var(--border2);
+  background: var(--bg3); color: var(--text2); cursor: pointer; font-size: 0.85rem; transition: all 0.2s;
+}
+.month-nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-dow { font-size: 0.65rem; color: var(--text3); text-align: center; padding: 4px 0; text-transform: uppercase; letter-spacing: 0.05em; }
+.cal-day {
+  aspect-ratio: 1; border-radius: 6px; display: flex; align-items: center; justify-content: center;
+  font-size: 0.78rem; color: var(--text3); cursor: default; transition: all 0.15s; position: relative;
+}
+.cal-day.this-month { color: var(--text2); }
+.cal-day.has-habits { background: rgba(var(--accent-rgb), 0.15); color: var(--accent); }
+.cal-day.full-habits { background: var(--green); color: #0d0d0f; font-weight: 600; }
+.cal-day.today-cal { box-shadow: 0 0 0 2px var(--accent); }
+
+/* TODO */
+.todo-section { margin-bottom: 12px; }
+.todo-section-title {
+  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--text3); margin-bottom: 10px; font-weight: 600; display: flex; align-items: center; gap: 8px;
+}
+.todo-section-title span {
+  background: var(--bg4); border-radius: 10px; padding: 1px 8px; color: var(--text2);
+}
+.todo-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--border); transition: opacity 0.2s;
+}
+.todo-item:last-child { border-bottom: none; }
+.todo-cb {
+  width: 20px; height: 20px; border-radius: 50%; flex-shrink: 0;
+  border: 2px solid var(--border2); background: transparent;
+  cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+}
+.todo-cb.done { border-color: var(--green); background: var(--green); }
+.todo-cb.done::after { content: '✓'; color: #0d0d0f; font-size: 11px; font-weight: 700; }
+.todo-text { flex: 1; font-size: 0.9rem; color: var(--text); transition: all 0.2s; }
+.todo-text.done { text-decoration: line-through; color: var(--text3); }
+.todo-priority {
+  font-size: 0.65rem; padding: 2px 8px; border-radius: 10px; font-weight: 600; text-transform: uppercase;
+}
+.todo-priority.high { background: rgba(224,112,112,0.2); color: var(--red); }
+.todo-priority.mid { background: rgba(201,169,110,0.2); color: var(--accent); }
+.todo-priority.low { background: rgba(107,191,142,0.2); color: var(--green); }
+.todo-del-btn {
+  width: 24px; height: 24px; border-radius: 5px; border: none;
+  background: transparent; color: var(--text3); cursor: pointer; font-size: 0.8rem;
+  display: flex; align-items: center; justify-content: center; transition: all 0.15s; opacity: 0;
+}
+.todo-item:hover .todo-del-btn { opacity: 1; }
+.todo-del-btn:hover { background: var(--red); color: #fff; }
+.rollover-badge {
+  font-size: 0.68rem; background: rgba(224,112,112,0.15); color: var(--red);
+  border-radius: 8px; padding: 1px 7px; margin-left: 4px;
+}
+
+/* ADD TODO */
+.todo-add-form { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+.todo-add-form input, .todo-add-form select {
+  flex: 1; min-width: 120px; padding: 8px 12px;
+  border-radius: var(--radius-sm); border: 1px solid var(--border2);
+  background: var(--bg3); color: var(--text); font-family: var(--font-body); font-size: 0.87rem; outline: none;
+}
+.todo-add-form input:focus, .todo-add-form select:focus { border-color: var(--accent); }
+.todo-add-form select option { background: var(--bg3); }
+
+/* SETTINGS */
+.settings-section { margin-bottom: 28px; }
+.settings-label {
+  font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--text3); margin-bottom: 12px; font-weight: 600;
+}
+.settings-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.setting-option {
+  padding: 10px 18px; border-radius: var(--radius-sm); border: 1px solid var(--border2);
+  background: var(--bg3); color: var(--text2); cursor: pointer; font-family: var(--font-body);
+  font-size: 0.87rem; transition: all 0.2s; font-weight: 400;
+}
+.setting-option.selected { border-color: var(--accent); color: var(--accent); background: rgba(var(--accent-rgb), 0.1); }
+.setting-option:hover:not(.selected) { border-color: var(--border2); color: var(--text); }
+.toggle-row { display: flex; align-items: center; gap: 14px; }
+.toggle {
+  width: 44px; height: 24px; border-radius: 12px; background: var(--bg4);
+  cursor: pointer; position: relative; transition: background 0.2s; border: 1px solid var(--border2); flex-shrink: 0;
+}
+.toggle.on { background: var(--accent); border-color: var(--accent); }
+.toggle::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 18px; height: 18px; border-radius: 50%; background: var(--text2); transition: all 0.2s;
+}
+.toggle.on::after { left: 22px; background: #0d0d0f; }
+.toggle-label { font-size: 0.9rem; color: var(--text); }
+.upload-area {
+  border: 2px dashed var(--border2); border-radius: var(--radius); padding: 32px;
+  text-align: center; cursor: pointer; transition: all 0.2s; color: var(--text3);
+}
+.upload-area:hover { border-color: var(--accent); color: var(--accent); }
+.upload-area input[type=file] { display: none; }
+
+/* MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 200; display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal {
+  background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--radius);
+  padding: 28px; max-width: 480px; width: 90%; transform: translateY(16px);
+  transition: transform 0.25s; max-height: 85vh; overflow-y: auto;
+}
+.modal-overlay.open .modal { transform: translateY(0); }
+.modal-title { font-family: var(--font-display); font-size: 1.3rem; margin-bottom: 20px; }
+.modal-close {
+  position: absolute; top: 14px; right: 14px; width: 30px; height: 30px;
+  border-radius: 50%; border: none; background: var(--bg4); color: var(--text2);
+  cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center;
+}
+.modal-close:hover { color: var(--text); }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 0.78rem; color: var(--text3); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+.form-group input, .form-group select {
+  width: 100%; padding: 10px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border2); background: var(--bg3); color: var(--text);
+  font-family: var(--font-body); font-size: 0.9rem; outline: none;
+}
+.form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+.form-group select option { background: var(--bg3); }
+.color-picker { display: flex; gap: 10px; flex-wrap: wrap; }
+.color-swatch {
+  width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
+  border: 2px solid transparent; transition: all 0.15s;
+}
+.color-swatch.selected { border-color: var(--text); transform: scale(1.2); }
+.modal-actions { display: flex; gap: 10px; margin-top: 24px; justify-content: flex-end; }
+.btn-primary {
+  padding: 10px 20px; border-radius: var(--radius-sm); border: none;
+  background: var(--accent); color: #0d0d0f; font-family: var(--font-body);
+  font-size: 0.9rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+}
+.btn-primary:hover { background: var(--accent2); }
+.btn-secondary {
+  padding: 10px 20px; border-radius: var(--radius-sm); border: 1px solid var(--border2);
+  background: transparent; color: var(--text2); font-family: var(--font-body);
+  font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
+}
+.btn-secondary:hover { border-color: var(--text2); color: var(--text); }
+
+/* PROGRESS CIRCLE */
+.progress-circles { display: flex; gap: 20px; justify-content: center; margin: 16px 0; }
+.progress-circle-wrap { text-align: center; }
+.progress-circle { position: relative; width: 80px; height: 80px; }
+.progress-circle svg { transform: rotate(-90deg); }
+.progress-circle .track { fill: none; stroke: var(--bg4); stroke-width: 6; }
+.progress-circle .fill { fill: none; stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 0.8s ease; }
+.progress-circle-val {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  font-family: var(--font-display); font-size: 1.1rem; color: var(--text);
+}
+.progress-circle-label { font-size: 0.72rem; color: var(--text3); margin-top: 6px; text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text3); }
+.empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 10px; }
+.empty-state p { font-size: 0.9rem; }
+
+/* HABIT LIST IN ANALYTICS */
+.analytics-habit-row {
+  display: flex; align-items: center; gap: 14px; padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.analytics-habit-row:last-child { border-bottom: none; }
+.analytics-bar-wrap { flex: 1; }
+.analytics-bar { height: 6px; background: var(--bg4); border-radius: 3px; overflow: hidden; margin-top: 6px; }
+.analytics-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s; }
+.analytics-label { font-size: 0.87rem; color: var(--text); }
+.analytics-pct { font-size: 0.8rem; color: var(--text3); min-width: 40px; text-align: right; font-weight: 600; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 3px; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 24px; right: 24px; z-index: 999;
+  background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius-sm);
+  padding: 12px 20px; font-size: 0.87rem; color: var(--text);
+  transform: translateY(80px); opacity: 0; transition: all 0.3s; box-shadow: var(--shadow);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body data-theme="dark" id="body">
+<div id="app">
+<nav>
+  <div class="nav-logo">HabitFlow</div>
+  <button class="nav-tab active" onclick="showPage('habits')">習慣</button>
+  <button class="nav-tab" onclick="showPage('todo')">TODO</button>
+  <button class="nav-tab" onclick="showPage('analytics')">分析</button>
+  <button class="nav-settings-btn" onclick="showSettings()">⚙</button>
+</nav>
+<main>
+
+<!-- HABITS PAGE -->
+<div class="page active" id="page-habits">
+  <div class="date-header">
+    <div>
+      <div class="date-main" id="date-main"></div>
+      <div class="date-sub" id="date-sub"></div>
+    </div>
+    <div class="date-nav">
+      <button onclick="changeDate(-1)">‹</button>
+      <button class="today-btn" onclick="goToday()">今日</button>
+      <button onclick="changeDate(1)">›</button>
+    </div>
+  </div>
+
+  <div class="stats-grid" id="daily-stats">
+    <div class="stat-card"><div class="stat-num" id="s-done">0</div><div class="stat-label">達成</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-total">0</div><div class="stat-label">合計</div></div>
+    <div class="stat-card"><div class="stat-num" id="s-streak">0</div><div class="stat-label">連続日</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">本日の習慣</div>
+    <div id="habits-list"></div>
+    <div class="add-form" id="quick-add-form">
+      <input type="text" id="quick-habit-input" placeholder="新しい習慣を追加…" onkeydown="if(event.key==='Enter')quickAddHabit()">
+      <select id="quick-cat-select">
+        <option value="health">🏃 健康</option>
+        <option value="mind">🧠 学習</option>
+        <option value="creative">🎨 創作</option>
+        <option value="social">👥 人間関係</option>
+        <option value="other">⭐ その他</option>
+      </select>
+      <button class="btn-add" onclick="quickAddHabit()">追加</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">今週の達成率</div>
+    <div class="week-grid" id="week-grid"></div>
+  </div>
+</div>
+
+<!-- TODO PAGE -->
+<div class="page" id="page-todo">
+  <div class="date-header">
+    <div><div class="date-main">タスクリスト</div><div class="date-sub" id="todo-date-sub"></div></div>
+  </div>
+
+  <div class="card">
+    <div class="todo-section" id="todo-today-section">
+      <div class="todo-section-title">今日のタスク <span id="todo-today-count">0</span></div>
+      <div id="todo-today-list"></div>
+    </div>
+    <div class="todo-section" id="todo-rolled-section" style="margin-top:20px;display:none">
+      <div class="todo-section-title">繰り越しタスク <span id="todo-rolled-count">0</span></div>
+      <div id="todo-rolled-list"></div>
+    </div>
+    <div class="todo-add-form">
+      <input type="text" id="todo-input" placeholder="新しいタスクを追加…" onkeydown="if(event.key==='Enter')addTodo()">
+      <select id="todo-priority">
+        <option value="high">高 優先</option>
+        <option value="mid" selected>中 優先</option>
+        <option value="low">低 優先</option>
+      </select>
+      <button class="btn-add" onclick="addTodo()">追加</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">完了済み</div>
+    <div id="todo-done-list"><div class="empty-state"><div class="empty-icon">✓</div><p>完了したタスクがここに表示されます</p></div></div>
+  </div>
+</div>
+
+<!-- ANALYTICS PAGE -->
+<div class="page" id="page-analytics">
+  <div class="date-header">
+    <div><div class="date-main">分析</div><div class="date-sub">習慣の達成状況を確認</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">達成率サマリー</div>
+    <div class="progress-circles" id="progress-circles">
+      <div class="progress-circle-wrap">
+        <div class="progress-circle">
+          <svg width="80" height="80"><circle class="track" cx="40" cy="40" r="32"/><circle class="fill" id="arc-today" cx="40" cy="40" r="32" stroke="#c9a96e" stroke-dasharray="201" stroke-dashoffset="201"/></svg>
+          <div class="progress-circle-val" id="arc-today-val">0%</div>
+        </div>
+        <div class="progress-circle-label">今日</div>
+      </div>
+      <div class="progress-circle-wrap">
+        <div class="progress-circle">
+          <svg width="80" height="80"><circle class="track" cx="40" cy="40" r="32"/><circle class="fill" id="arc-week" cx="40" cy="40" r="32" stroke="#6bbf8e" stroke-dasharray="201" stroke-dashoffset="201"/></svg>
+          <div class="progress-circle-val" id="arc-week-val">0%</div>
+        </div>
+        <div class="progress-circle-label">今週</div>
+      </div>
+      <div class="progress-circle-wrap">
+        <div class="progress-circle">
+          <svg width="80" height="80"><circle class="track" cx="40" cy="40" r="32"/><circle class="fill" id="arc-month" cx="40" cy="40" r="32" stroke="#7ab4d4" stroke-dasharray="201" stroke-dashoffset="201"/></svg>
+          <div class="progress-circle-val" id="arc-month-val">0%</div>
+        </div>
+        <div class="progress-circle-label">今月</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">習慣別 週間達成率</div>
+    <div id="analytics-weekly-list"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">月間カレンダー</div>
+    <div class="month-header">
+      <button class="month-nav-btn" onclick="changeMonth(-1)">‹</button>
+      <div class="month-title" id="month-title"></div>
+      <button class="month-nav-btn" onclick="changeMonth(1)">›</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+  </div>
+</div>
+
+</main>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="modal-overlay" id="settings-modal" onclick="closeModal('settings-modal')">
+<div class="modal" onclick="event.stopPropagation()">
+  <div class="modal-title">カスタマイズ</div>
+  <div class="settings-section">
+    <div class="settings-label">テーマ</div>
+    <div class="toggle-row">
+      <div class="toggle on" id="theme-toggle" onclick="toggleTheme()"></div>
+      <div class="toggle-label" id="theme-label">ダークモード</div>
+    </div>
+  </div>
+  <div class="settings-section">
+    <div class="settings-label">フォント</div>
+    <div class="settings-row" id="font-options">
+      <button class="setting-option selected" onclick="setFont('dm','DM Sans','DM Serif Display',this)" style="font-family:'DM Sans'">DM Sans</button>
+      <button class="setting-option" onclick="setFont('playfair','Playfair Display','Playfair Display',this)" style="font-family:'Playfair Display'">Playfair</button>
+      <button class="setting-option" onclick="setFont('mono','Space Mono','Space Mono',this)" style="font-family:'Space Mono'">Mono</button>
+      <button class="setting-option" onclick="setFont('noto','Noto Serif JP','Noto Serif JP',this)" style="font-family:'Noto Serif JP'">明朝体</button>
+      <button class="setting-option" onclick="setFont('zen','Zen Kaku Gothic New','DM Serif Display',this)" style="font-family:'Zen Kaku Gothic New'">ゴシック</button>
+    </div>
+  </div>
+  <div class="settings-section">
+    <div class="settings-label">アクセントカラー</div>
+    <div class="settings-row">
+      <div class="color-swatch selected" style="background:#c9a96e" onclick="setAccent('#c9a96e','201,169,110',this)"></div>
+      <div class="color-swatch" style="background:#6bbf8e" onclick="setAccent('#6bbf8e','107,191,142',this)"></div>
+      <div class="color-swatch" style="background:#7ab4d4" onclick="setAccent('#7ab4d4','122,180,212',this)"></div>
+      <div class="color-swatch" style="background:#a48fcb" onclick="setAccent('#a48fcb','164,143,203',this)"></div>
+      <div class="color-swatch" style="background:#e07070" onclick="setAccent('#e07070','224,112,112',this)"></div>
+      <div class="color-swatch" style="background:#e8a87c" onclick="setAccent('#e8a87c','232,168,124',this)"></div>
+    </div>
+  </div>
+  <div class="settings-section">
+    <div class="settings-label">背景画像</div>
+    <label class="upload-area" for="bg-upload">
+      <input type="file" id="bg-upload" accept="image/*" onchange="setBgImage(event)">
+      <div>📷 クリックして画像をアップロード</div>
+      <div style="font-size:0.78rem;margin-top:6px;opacity:0.6">JPG / PNG / WEBP</div>
+    </label>
+    <button class="btn-secondary" style="margin-top:10px;width:100%" onclick="clearBgImage()">背景画像を削除</button>
+  </div>
+  <div class="modal-actions">
+    <button class="btn-primary" onclick="closeModal('settings-modal')">完了</button>
+  </div>
+</div>
+</div>
+
+<!-- ADD HABIT MODAL (full) -->
+<div class="modal-overlay" id="habit-modal" onclick="closeModal('habit-modal')">
+<div class="modal" onclick="event.stopPropagation()" style="position:relative">
+  <button class="modal-close" onclick="closeModal('habit-modal')">✕</button>
+  <div class="modal-title">習慣を追加</div>
+  <div class="form-group">
+    <label>習慣名</label>
+    <input type="text" id="hm-name" placeholder="例：毎日30分読書">
+  </div>
+  <div class="form-group">
+    <label>カテゴリ</label>
+    <select id="hm-cat">
+      <option value="health">🏃 健康</option>
+      <option value="mind">🧠 学習</option>
+      <option value="creative">🎨 創作</option>
+      <option value="social">👥 人間関係</option>
+      <option value="other">⭐ その他</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>週間目標（日数）</label>
+    <select id="hm-weekly">
+      <option value="7">毎日（7日）</option>
+      <option value="5">5日</option>
+      <option value="3">3日</option>
+      <option value="1">1日</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label>カラー</label>
+    <div class="color-picker" id="hm-color-picker">
+      <div class="color-swatch selected" style="background:#c9a96e" data-color="#c9a96e"></div>
+      <div class="color-swatch" style="background:#6bbf8e" data-color="#6bbf8e"></div>
+      <div class="color-swatch" style="background:#7ab4d4" data-color="#7ab4d4"></div>
+      <div class="color-swatch" style="background:#a48fcb" data-color="#a48fcb"></div>
+      <div class="color-swatch" style="background:#e07070" data-color="#e07070"></div>
+      <div class="color-swatch" style="background:#e8a87c" data-color="#e8a87c"></div>
+    </div>
+  </div>
+  <div class="modal-actions">
+    <button class="btn-secondary" onclick="closeModal('habit-modal')">キャンセル</button>
+    <button class="btn-primary" onclick="saveHabit()">追加する</button>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  habits: [],
+  completions: {},  // { 'YYYY-MM-DD': [habitId, ...] }
+  todos: [],
+  settings: { theme: 'dark', font: 'dm', accent: '#c9a96e', accentRgb: '201,169,110' },
+  viewDate: new Date(),
+  calMonth: new Date(),
+};
+
+// Try load from storage
+try {
+  const saved = localStorage.getItem('habitflow_v2');
+  if (saved) state = { ...state, ...JSON.parse(saved) };
+  state.viewDate = new Date();
+  state.calMonth = new Date();
+} catch(e) {}
+
+function save() {
+  try {
+    const toSave = { habits: state.habits, completions: state.completions, todos: state.todos, settings: state.settings };
+    localStorage.setItem('habitflow_v2', JSON.stringify(toSave));
+  } catch(e) {}
+}
+
+// ============================================================
+// HELPERS
+// ============================================================
+function dateKey(d) {
+  return d.toISOString().split('T')[0];
+}
+function todayKey() { return dateKey(new Date()); }
+function isToday(d) { return dateKey(d) === todayKey(); }
+function addDays(d, n) { const r = new Date(d); r.setDate(r.getDate()+n); return r; }
+function getWeekStart(d) { const r = new Date(d); r.setDate(r.getDate() - r.getDay()); return r; }
+const CAT_COLORS = { health:'#6bbf8e', mind:'#7ab4d4', creative:'#a48fcb', social:'#e8a87c', other:'#c9a96e' };
+const CAT_LABELS = { health:'🏃', mind:'🧠', creative:'🎨', social:'👥', other:'⭐' };
+const DAYS_JP = ['日','月','火','水','木','金','土'];
+
+function getCompletionsForDate(d) {
+  return state.completions[dateKey(d)] || [];
+}
+function isHabitDoneOnDate(habitId, d) {
+  return getCompletionsForDate(d).includes(habitId);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  event && event.target && event.target.classList.add('active');
+  if (id === 'habits') renderHabits();
+  if (id === 'todo') renderTodo();
+  if (id === 'analytics') renderAnalytics();
+}
+function showSettings() {
+  document.getElementById('settings-modal').classList.add('open');
+  applySettings();
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ============================================================
+// DATE
+// ============================================================
+function updateDateDisplay() {
+  const d = state.viewDate;
+  const opts = { year:'numeric', month:'long', day:'numeric', weekday:'long' };
+  document.getElementById('date-main').textContent = d.toLocaleDateString('ja-JP', { month:'long', day:'numeric' });
+  document.getElementById('date-sub').textContent = d.toLocaleDateString('ja-JP', { year:'numeric', weekday:'long' });
+  document.getElementById('todo-date-sub').textContent = new Date().toLocaleDateString('ja-JP', { year:'numeric', month:'long', day:'numeric' });
+}
+function changeDate(n) { state.viewDate = addDays(state.viewDate, n); renderHabits(); }
+function goToday() { state.viewDate = new Date(); renderHabits(); }
+
+// ============================================================
+// HABITS RENDER
+// ============================================================
+function renderHabits() {
+  updateDateDisplay();
+  renderHabitsList();
+  renderWeekGrid();
+  renderDailyStats();
+}
+
+function renderHabitsList() {
+  const list = document.getElementById('habits-list');
+  if (!state.habits.length) {
+    list.innerHTML = '<div class="empty-state"><div class="empty-icon">🌱</div><p>習慣を追加してスタートしましょう</p></div>';
+    return;
+  }
+  list.innerHTML = state.habits.map(h => {
+    const done = isHabitDoneOnDate(h.id, state.viewDate);
+    const weekPct = getWeekPct(h.id);
+    const color = h.color || CAT_COLORS[h.cat] || '#c9a96e';
+    const streak = getStreak(h.id);
+    return `<div class="habit-item" id="hi-${h.id}">
+      <div class="habit-checkbox ${done?'checked':''}" onclick="toggleHabit('${h.id}')"></div>
+      <div class="habit-color-dot" style="background:${color}"></div>
+      <div class="habit-info">
+        <div class="habit-name">${h.name}</div>
+        ${streak > 1 ? `<div class="habit-streak">🔥 ${streak}日連続</div>` : ''}
+      </div>
+      <div class="habit-progress-wrap">
+        <div class="habit-bar"><div class="habit-bar-fill" style="width:${weekPct}%;background:${color}"></div></div>
+        <div class="habit-pct">週 ${weekPct}%</div>
+      </div>
+      <div class="habit-actions">
+        <button class="habit-action-btn" onclick="deleteHabit('${h.id}')" title="削除">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function getWeekPct(habitId) {
+  const ws = getWeekStart(state.viewDate);
+  let done = 0, total = 0;
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(ws, i);
+    if (d <= new Date()) { total++; if (isHabitDoneOnDate(habitId, d)) done++; }
+  }
+  return total ? Math.round(done/total*100) : 0;
+}
+
+function getMonthPct(habitId) {
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  let done = 0, total = 0;
+  for (let i = 1; i <= daysInMonth; i++) {
+    const d = new Date(y, m, i);
+    if (d <= now) { total++; if (isHabitDoneOnDate(habitId, d)) done++; }
+  }
+  return total ? Math.round(done/total*100) : 0;
+}
+
+function getStreak(habitId) {
+  let streak = 0;
+  let d = new Date();
+  while (true) {
+    if (isHabitDoneOnDate(habitId, d)) { streak++; d = addDays(d, -1); }
+    else break;
+    if (streak > 365) break;
+  }
+  return streak;
+}
+
+function renderDailyStats() {
+  const comps = getCompletionsForDate(state.viewDate);
+  document.getElementById('s-done').textContent = comps.filter(id => state.habits.find(h=>h.id===id)).length;
+  document.getElementById('s-total').textContent = state.habits.length;
+  // Overall streak: days with at least 1 completion
+  let streak = 0, d = new Date();
+  while (getCompletionsForDate(d).length > 0) { streak++; d = addDays(d,-1); if(streak>365)break; }
+  document.getElementById('s-streak').textContent = streak;
+}
+
+function renderWeekGrid() {
+  const ws = getWeekStart(state.viewDate);
+  const grid = document.getElementById('week-grid');
+  grid.innerHTML = Array.from({length:7}, (_,i) => {
+    const d = addDays(ws, i);
+    const comps = getCompletionsForDate(d);
+    const valid = comps.filter(id => state.habits.find(h=>h.id===id)).length;
+    const total = state.habits.length;
+    const pct = total ? valid/total : 0;
+    const isFull = total > 0 && valid >= total;
+    const isTodayCell = isToday(d);
+    const cls = isFull ? 'full' : pct > 0 ? 'has-data' : '';
+    return `<div class="week-day">
+      <div class="week-day-label">${DAYS_JP[d.getDay()]}</div>
+      <div class="week-day-cell ${cls} ${isTodayCell?'today-cell':''}">${d.getDate()}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleHabit(id) {
+  const key = dateKey(state.viewDate);
+  if (!state.completions[key]) state.completions[key] = [];
+  const idx = state.completions[key].indexOf(id);
+  if (idx >= 0) state.completions[key].splice(idx, 1);
+  else state.completions[key].push(id);
+  save();
+  renderHabits();
+  if (document.getElementById('page-analytics').classList.contains('active')) renderAnalytics();
+}
+
+function quickAddHabit() {
+  const inp = document.getElementById('quick-habit-input');
+  const name = inp.value.trim();
+  if (!name) return;
+  const cat = document.getElementById('quick-cat-select').value;
+  const h = { id: Date.now().toString(), name, cat, color: CAT_COLORS[cat], weeklyGoal: 7 };
+  state.habits.push(h);
+  save();
+  inp.value = '';
+  renderHabits();
+  showToast(`「${name}」を追加しました`);
+}
+
+function deleteHabit(id) {
+  state.habits = state.habits.filter(h => h.id !== id);
+  save(); renderHabits();
+}
+
+function saveHabit() {
+  const name = document.getElementById('hm-name').value.trim();
+  if (!name) return;
+  const cat = document.getElementById('hm-cat').value;
+  const weekly = parseInt(document.getElementById('hm-weekly').value);
+  const selected = document.querySelector('#hm-color-picker .color-swatch.selected');
+  const color = selected ? selected.dataset.color : CAT_COLORS[cat];
+  const h = { id: Date.now().toString(), name, cat, color, weeklyGoal: weekly };
+  state.habits.push(h);
+  save(); closeModal('habit-modal');
+  document.getElementById('hm-name').value = '';
+  renderHabits();
+  showToast(`「${name}」を追加しました`);
+}
+
+// Color picker in modal
+document.querySelectorAll('#hm-color-picker .color-swatch').forEach(sw => {
+  sw.addEventListener('click', function() {
+    document.querySelectorAll('#hm-color-picker .color-swatch').forEach(s => s.classList.remove('selected'));
+    this.classList.add('selected');
+  });
+});
+
+// ============================================================
+// TODO
+// ============================================================
+function renderTodo() {
+  const today = todayKey();
+  // Auto-rollover: pending todos from past days
+  rolloverOldTodos();
+
+  const todayTodos = state.todos.filter(t => t.date === today && !t.done);
+  const rolledTodos = state.todos.filter(t => t.rolledFrom && !t.done);
+  const doneTodos = state.todos.filter(t => t.done);
+
+  // Today
+  const tl = document.getElementById('todo-today-list');
+  document.getElementById('todo-today-count').textContent = todayTodos.length;
+  tl.innerHTML = todayTodos.length ? todayTodos.map(renderTodoItem).join('') :
+    '<div class="empty-state" style="padding:20px"><p>今日のタスクはありません</p></div>';
+
+  // Rolled over
+  const rolled = document.getElementById('todo-rolled-section');
+  const rl = document.getElementById('todo-rolled-list');
+  if (rolledTodos.length) {
+    rolled.style.display = '';
+    document.getElementById('todo-rolled-count').textContent = rolledTodos.length;
+    rl.innerHTML = rolledTodos.map(renderTodoItem).join('');
+  } else { rolled.style.display = 'none'; }
+
+  // Done
+  const dl = document.getElementById('todo-done-list');
+  dl.innerHTML = doneTodos.length ? doneTodos.map(renderTodoItem).join('') :
+    '<div class="empty-state"><div class="empty-icon">✓</div><p>完了したタスクがここに表示されます</p></div>';
+}
+
+function renderTodoItem(t) {
+  return `<div class="todo-item">
+    <div class="todo-cb ${t.done?'done':''}" onclick="toggleTodo('${t.id}')"></div>
+    <div class="todo-text ${t.done?'done':''}">${t.text}${t.rolledFrom?`<span class="rollover-badge">繰越</span>`:''}</div>
+    <span class="todo-priority ${t.priority}">${t.priority==='high'?'高':t.priority==='mid'?'中':'低'}</span>
+    <button class="todo-del-btn" onclick="deleteTodo('${t.id}')">✕</button>
+  </div>`;
+}
+
+function rolloverOldTodos() {
+  const today = todayKey();
+  state.todos.forEach(t => {
+    if (!t.done && t.date < today && !t.rolledFrom) {
+      t.rolledFrom = t.date;
+      t.date = today;
+    }
+  });
+}
+
+function addTodo() {
+  const inp = document.getElementById('todo-input');
+  const text = inp.value.trim();
+  if (!text) return;
+  const priority = document.getElementById('todo-priority').value;
+  const t = { id: Date.now().toString(), text, priority, date: todayKey(), done: false };
+  state.todos.push(t);
+  save(); inp.value = '';
+  renderTodo();
+}
+
+function toggleTodo(id) {
+  const t = state.todos.find(t => t.id === id);
+  if (t) { t.done = !t.done; save(); renderTodo(); }
+}
+function deleteTodo(id) {
+  state.todos = state.todos.filter(t => t.id !== id);
+  save(); renderTodo();
+}
+
+// ============================================================
+// ANALYTICS
+// ============================================================
+function renderAnalytics() {
+  renderProgressCircles();
+  renderWeeklyAnalytics();
+  renderCalendar();
+}
+
+function renderProgressCircles() {
+  const today = new Date();
+  // Today
+  const todayComps = getCompletionsForDate(today).filter(id => state.habits.find(h=>h.id===id)).length;
+  const todayTotal = state.habits.length;
+  const todayPct = todayTotal ? Math.round(todayComps/todayTotal*100) : 0;
+  // Week
+  const ws = getWeekStart(today);
+  let wDone=0, wTotal=0;
+  for(let i=0;i<7;i++){const d=addDays(ws,i);if(d<=today){state.habits.forEach(h=>{wTotal++;if(isHabitDoneOnDate(h.id,d))wDone++;});}}
+  const weekPct = wTotal ? Math.round(wDone/wTotal*100) : 0;
+  // Month
+  const y=today.getFullYear(),m=today.getMonth();
+  let mDone=0,mTotal=0;
+  for(let i=1;i<=today.getDate();i++){const d=new Date(y,m,i);state.habits.forEach(h=>{mTotal++;if(isHabitDoneOnDate(h.id,d))mDone++;});}
+  const monthPct = mTotal ? Math.round(mDone/mTotal*100) : 0;
+
+  setArc('arc-today', todayPct); document.getElementById('arc-today-val').textContent = todayPct+'%';
+  setArc('arc-week', weekPct); document.getElementById('arc-week-val').textContent = weekPct+'%';
+  setArc('arc-month', monthPct); document.getElementById('arc-month-val').textContent = monthPct+'%';
+}
+
+function setArc(id, pct) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const c = 2 * Math.PI * 32;
+  el.style.strokeDashoffset = c - (c * pct / 100);
+}
+
+function renderWeeklyAnalytics() {
+  const list = document.getElementById('analytics-weekly-list');
+  if (!state.habits.length) { list.innerHTML = '<div class="empty-state"><p>習慣を追加してください</p></div>'; return; }
+  list.innerHTML = state.habits.map(h => {
+    const pct = getWeekPct(h.id);
+    const color = h.color || CAT_COLORS[h.cat] || '#c9a96e';
+    return `<div class="analytics-habit-row">
+      <div style="width:10px;height:10px;border-radius:50%;background:${color};flex-shrink:0"></div>
+      <div class="analytics-bar-wrap">
+        <div class="analytics-label">${h.name}</div>
+        <div class="analytics-bar"><div class="analytics-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+      </div>
+      <div class="analytics-pct">${pct}%</div>
+    </div>`;
+  }).join('');
+}
+
+function renderCalendar() {
+  const cm = state.calMonth;
+  const y = cm.getFullYear(), m = cm.getMonth();
+  document.getElementById('month-title').textContent = `${y}年${m+1}月`;
+  const firstDay = new Date(y, m, 1).getDay();
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const today = new Date();
+
+  let html = DAYS_JP.map(d => `<div class="cal-dow">${d}</div>`).join('');
+  for (let i = 0; i < firstDay; i++) html += '<div class="cal-day"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(y, m, d);
+    const comps = getCompletionsForDate(date).filter(id => state.habits.find(h=>h.id===id)).length;
+    const total = state.habits.length;
+    const isFull = total > 0 && comps >= total;
+    const hasAny = comps > 0;
+    const isTodayC = dateKey(date) === dateKey(today);
+    const cls = isFull ? 'full-habits' : hasAny ? 'has-habits' : 'this-month';
+    html += `<div class="cal-day ${cls} ${isTodayC?'today-cal':''}">${d}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+}
+
+function changeMonth(n) {
+  state.calMonth = new Date(state.calMonth.getFullYear(), state.calMonth.getMonth()+n, 1);
+  renderCalendar();
+}
+
+// ============================================================
+// SETTINGS
+// ============================================================
+function toggleTheme() {
+  const isDark = document.getElementById('body').getAttribute('data-theme') === 'dark';
+  const newTheme = isDark ? 'light' : 'dark';
+  document.getElementById('body').setAttribute('data-theme', newTheme);
+  document.getElementById('theme-toggle').classList.toggle('on', !isDark);
+  document.getElementById('theme-label').textContent = isDark ? 'ライトモード' : 'ダークモード';
+  state.settings.theme = newTheme;
+  save();
+}
+
+function setFont(key, bodyFont, displayFont, btn) {
+  document.querySelectorAll('#font-options .setting-option').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  document.documentElement.style.setProperty('--font-body', `'${bodyFont}', sans-serif`);
+  document.documentElement.style.setProperty('--font-display', `'${displayFont}', serif`);
+  state.settings.font = key;
+  save();
+}
+
+function setAccent(color, rgb, swatch) {
+  document.querySelectorAll('.settings-row .color-swatch').forEach(s => s.classList.remove('selected'));
+  swatch.classList.add('selected');
+  document.documentElement.style.setProperty('--accent', color);
+  document.documentElement.style.setProperty('--accent2', color);
+  document.documentElement.style.setProperty('--accent-rgb', rgb);
+  state.settings.accent = color;
+  state.settings.accentRgb = rgb;
+  save();
+}
+
+function setBgImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.documentElement.style.setProperty('--bg-image', `url('${ev.target.result}')`);
+    document.getElementById('body').classList.add('has-bg-image');
+    showToast('背景画像を設定しました');
+  };
+  reader.readAsDataURL(file);
+}
+
+function clearBgImage() {
+  document.getElementById('body').classList.remove('has-bg-image');
+  document.getElementById('bg-upload').value = '';
+  showToast('背景画像を削除しました');
+}
+
+function applySettings() {
+  const s = state.settings;
+  document.getElementById('body').setAttribute('data-theme', s.theme || 'dark');
+  const isDark = s.theme === 'dark';
+  document.getElementById('theme-toggle').classList.toggle('on', isDark);
+  document.getElementById('theme-label').textContent = isDark ? 'ダークモード' : 'ライトモード';
+  if (s.accent) {
+    document.documentElement.style.setProperty('--accent', s.accent);
+    document.documentElement.style.setProperty('--accent-rgb', s.accentRgb || '201,169,110');
+  }
+}
+
+// ============================================================
+// TOAST
+// ============================================================
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+// Seed some sample habits if empty
+if (state.habits.length === 0) {
+  state.habits = [
+    { id: '1', name: '朝の運動', cat: 'health', color: '#6bbf8e', weeklyGoal: 5 },
+    { id: '2', name: '読書 30分', cat: 'mind', color: '#7ab4d4', weeklyGoal: 7 },
+    { id: '3', name: '瞑想', cat: 'mind', color: '#a48fcb', weeklyGoal: 7 },
+  ];
+  // Sample completions
+  for (let i = 0; i < 14; i++) {
+    const d = addDays(new Date(), -i);
+    const key = dateKey(d);
+    state.completions[key] = ['1','2'];
+    if (i % 2 === 0) state.completions[key].push('3');
+  }
+  // Sample todos
+  state.todos = [
+    { id: 't1', text: '週次レビューをまとめる', priority: 'high', date: todayKey(), done: false },
+    { id: 't2', text: 'メールの返信', priority: 'mid', date: todayKey(), done: false },
+    { id: 't3', text: '買い物リストを作る', priority: 'low', date: todayKey(), done: true },
+  ];
+  save();
+}
+
+applySettings();
+renderHabits();
+</script>
+</body>
+</html>
